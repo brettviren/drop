@@ -59,4 +59,8 @@ drop completions -s zsh -o ~/.zfunc/_drop
 and fish.  For zsh, put ~fpath+=~/.zfunc~ before ~compinit~ in ~~/.zshrc~.  An
 existing file is only overwritten with ~-f~.
 
+Besides commands and options, this completes targets from the config and, for a
+target with a local path, drop ids and ~htpasswd~ users.  Nothing is asked of a
+remote target.
+
 Development: ~uv sync~, ~uv run pytest~, ~uv run drop~.

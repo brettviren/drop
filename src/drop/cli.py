@@ -11,6 +11,7 @@ from pathlib import Path
 import click
 
 from . import __version__, drops, passwd, setup as setting
+from .completers import complete_id, complete_root, complete_target, complete_user
 from .completions import add_completions
 from .config import Config, ConfigError, load, parse_ttl
 from .store import StoreError
@@ -62,13 +63,13 @@ def _copy(text: str) -> bool:
 
 @cli.command(no_args_is_help=True)
 @click.argument("files", nargs=-1, required=True, type=click.Path(exists=True, path_type=Path))
-@click.option("-t", "--target", help="Target name.  Default from config.")
+@click.option("-t", "--target", shell_complete=complete_target, help="Target name.  Default from config.")
 @click.option("--ttl", help="Time to live: 30m, 12h, 7d, 2w or never.  Default from config.")
 @click.option("--hash", "hashing", type=click.Choice(drops.HASHES), help="Hash names a directory (dir), the file itself (file), or nothing (none, needs --name).")
 @click.option("-n", "--name", default="", help="Readable name, appended to a hash dir or used alone with --hash none.")
 @click.option("--index", type=click.Choice(drops.INDEXES), help="empty: an empty index.html blocks listing.  open: allow listing.")
 @click.option("-a", "--auth", is_flag=True, help="Require a password (.htaccess basic auth).")
-@click.option("-u", "--user", "users", multiple=True, help="Admit only this user, may repeat, implies --auth.  A new user gets a generated password.")
+@click.option("-u", "--user", "users", multiple=True, shell_complete=complete_user, help="Admit only this user, may repeat, implies --auth.  A new user gets a generated password.")
 @click.option("-m", "--note", default="", help="Why or for whom, kept with the drop.")
 @click.option("--strip/--no-strip", default=None, help="Strip image metadata (needs mogrify).")
 @click.option("-y", "--copy", "copy", is_flag=True, help="Copy the URL to the clipboard.")
@@ -107,7 +108,7 @@ def _left(entry: drops.Entry, now: datetime) -> str:
 
 
 @cli.command("ls")
-@click.option("-t", "--target", "targets", multiple=True, help="Target name, may repeat.  Default from config.")
+@click.option("-t", "--target", "targets", multiple=True, shell_complete=complete_target, help="Target name, may repeat.  Default from config.")
 @click.option("-A", "--all", "every", is_flag=True, help="All configured targets.")
 @click.option("-l", "--long", "long_", is_flag=True, help="Show files, note and owner.")
 @pass_config
@@ -129,8 +130,8 @@ def ls_(cfg: Config, targets, every, long_):
 
 
 @cli.command(no_args_is_help=True)
-@click.argument("ids", nargs=-1, required=True)
-@click.option("-t", "--target", help="Target name.  Default from config.")
+@click.argument("ids", nargs=-1, required=True, shell_complete=complete_id)
+@click.option("-t", "--target", shell_complete=complete_target, help="Target name.  Default from config.")
 @pass_config
 def rm(cfg: Config, ids, target):
     """Remove drops by id (the URL's last part)."""
@@ -142,9 +143,9 @@ def rm(cfg: Config, ids, target):
 
 
 @cli.command()
-@click.argument("ident")
+@click.argument("ident", shell_complete=complete_id)
 @click.argument("ttl")
-@click.option("-t", "--target", help="Target name.  Default from config.")
+@click.option("-t", "--target", shell_complete=complete_target, help="Target name.  Default from config.")
 @pass_config
 def extend(cfg: Config, ident, ttl, target):
     """Give drop IDENT a new TTL counted from now (or "never")."""
@@ -156,7 +157,7 @@ def extend(cfg: Config, ident, ttl, target):
 
 
 @cli.command()
-@click.option("-t", "--target", "targets", multiple=True, help="Target name, may repeat.  Default all.")
+@click.option("-t", "--target", "targets", multiple=True, shell_complete=complete_target, help="Target name, may repeat.  Default all.")
 @click.option("-n", "--dry-run", is_flag=True, help="Only say what would be removed.")
 @click.option("-q", "--quiet", is_flag=True)
 @pass_config
@@ -187,8 +188,8 @@ def passwd_():
 
 
 @passwd_.command("add", no_args_is_help=True)
-@click.argument("user")
-@click.option("-t", "--target", help="Target name.  Default from config.")
+@click.argument("user", shell_complete=complete_user)
+@click.option("-t", "--target", shell_complete=complete_target, help="Target name.  Default from config.")
 @click.option("-g", "--generate", is_flag=True, help="Generate and print a password instead of prompting.")
 @pass_config
 def passwd_add(cfg: Config, user, target, generate):
@@ -204,8 +205,8 @@ def passwd_add(cfg: Config, user, target, generate):
 
 
 @passwd_.command("rm", no_args_is_help=True)
-@click.argument("users", nargs=-1, required=True)
-@click.option("-t", "--target", help="Target name.  Default from config.")
+@click.argument("users", nargs=-1, required=True, shell_complete=complete_user)
+@click.option("-t", "--target", shell_complete=complete_target, help="Target name.  Default from config.")
 @pass_config
 def passwd_rm(cfg: Config, users, target):
     """Remove USERS."""
@@ -223,8 +224,8 @@ def _usage(cfg: Config, target: str | None, root: str | None):
 
 
 @passwd_.command("ls")
-@click.option("-t", "--target", help="Target name.  Default from config.")
-@click.option("-r", "--root", help="Directory to scan for .htaccess.  Default from target.")
+@click.option("-t", "--target", shell_complete=complete_target, help="Target name.  Default from config.")
+@click.option("-r", "--root", shell_complete=complete_root, help="Directory to scan for .htaccess.  Default from target.")
 @click.option("-l", "--long", "long_", is_flag=True, help="Show the .htaccess files naming each user.")
 @pass_config
 def passwd_ls(cfg: Config, target, root, long_):
@@ -245,8 +246,8 @@ def passwd_ls(cfg: Config, target, root, long_):
 
 
 @passwd_.command("prune")
-@click.option("-t", "--target", help="Target name.  Default from config.")
-@click.option("-r", "--root", help="Directory to scan for .htaccess.  Default from target.")
+@click.option("-t", "--target", shell_complete=complete_target, help="Target name.  Default from config.")
+@click.option("-r", "--root", shell_complete=complete_root, help="Directory to scan for .htaccess.  Default from target.")
 @click.option("-n", "--dry-run", is_flag=True, help="Only list unreferenced users.")
 @click.option("-y", "--yes", is_flag=True, help="Remove all unreferenced users without asking.")
 @pass_config
@@ -273,7 +274,7 @@ def passwd_prune(cfg: Config, target, root, dry_run, yes):
 
 @cli.command(no_args_is_help=True)
 @click.argument("method", type=click.Choice(["systemd", "cron"]))
-@click.option("-t", "--target", "targets", multiple=True, help="Target to collect, may repeat.  Default all.")
+@click.option("-t", "--target", "targets", multiple=True, shell_complete=complete_target, help="Target to collect, may repeat.  Default all.")
 @click.option("-w", "--when", help="systemd OnCalendar or cron schedule.  Default hourly.")
 @click.option("-p", "--print", "just_print", is_flag=True, help="Print what would be installed.")
 @click.option("-f", "--force", is_flag=True, help="Overwrite files not made by drop.")
