@@ -46,4 +46,17 @@ use this ~htpasswd~.  ~prune~ offers to remove users none of them name.
 Files with ~Require valid-user~ (eg myweb's protected pages) admit any user,
 so ~prune~ notes them and defaults to "no" when there are any.
 
+Shell completion:
+
+#+begin_example
+drop completions                  # print code for the current shell
+drop completions -s fish          # ... for a given shell (bash, zsh, fish, powershell)
+drop completions -i               # install it where the shell finds it
+drop completions -s zsh -o ~/.zfunc/_drop
+#+end_example
+
+~-i~ knows the per-user location for bash (needs the bash-completion package)
+and fish.  For zsh, put ~fpath+=~/.zfunc~ before ~compinit~ in ~~/.zshrc~.  An
+existing file is only overwritten with ~-f~.
+
 Development: ~uv sync~, ~uv run pytest~, ~uv run drop~.

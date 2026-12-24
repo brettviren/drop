@@ -11,6 +11,7 @@ from pathlib import Path
 import click
 
 from . import __version__, drops, passwd, setup as setting
+from .completions import add_completions
 from .config import Config, ConfigError, load, parse_ttl
 from .store import StoreError
 
@@ -41,10 +42,15 @@ def cli(ctx: click.Context, config_path: Path | None) -> None:
     by a .htdrop-<id>.json beside it which the web server does not serve,
     so any host that can reach the directory can list and expire drops.
     """
+    if ctx.invoked_subcommand == "completions":
+        return  # needs no config, so works even when the config is broken
     try:
         ctx.obj = load(config_path)
     except ConfigError as err:
         fail(err)
+
+
+add_completions(cli, "drop")
 
 
 def _copy(text: str) -> bool:
