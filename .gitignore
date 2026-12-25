@@ -19,3 +19,4 @@ wheels
 build
 uv.lock
 .python-version
+.kata.local.toml
